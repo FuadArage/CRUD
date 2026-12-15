@@ -3,10 +3,12 @@ const mysql = require("mysql2/promise");
 const cors = require("cors");
 const dotenv = require("dotenv");
 dotenv.config();
+// middleware
 const app = express();
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(cors());
+// db connection
 const dbconnection = mysql.createPool({
   host: process.env.HOST,
   database: process.env.DATABASE,
@@ -17,7 +19,7 @@ const dbconnection = mysql.createPool({
   waitForConnections: true,
   queueLimit: 0,
 });
-
+// http verbs
 app.get("/test", (req, res) => {
   res.send("backend is working");
 });
