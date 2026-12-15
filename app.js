@@ -1,15 +1,17 @@
 const express = require("express");
 const mysql = require("mysql2/promise");
 const cors = require("cors");
+const dotenv = require("dotenv");
+dotenv.config();
 const app = express();
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(cors());
 const dbconnection = mysql.createPool({
-  host: "localhost",
-  database: "abebe",
-  user: "abebe",
-  password: "abebe",
+  host: process.env.HOST,
+  database: process.env.DATABASE,
+  user: process.env.USER,
+  password: process.env.PASSWORD,
   port: 3306,
   connectionLimit: 10,
   waitForConnections: true,
@@ -157,9 +159,7 @@ app.delete("/user/:user_id", async (req, res) => {
     let deleteQuery = `
     DELETE FROM userInfo
     WHERE user_id =?`;
-
     let [result] = await dbconnection.query(deleteQuery, [user_id]);
-
     res.send("user deleted successfully");
   } catch (error) {
     console.log(error);
