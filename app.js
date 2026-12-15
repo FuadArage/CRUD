@@ -1,9 +1,10 @@
 const express = require("express");
 const mysql = require("mysql2/promise");
-
+const cors = require("cors");
 const app = express();
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+app.use(cors());
 const dbconnection = mysql.createPool({
   host: "localhost",
   database: "abebe",
@@ -65,9 +66,101 @@ app.post("/createUser", async (req, res) => {
       group,
       course,
     ]);
-
     res.send("user inserted successfully");
     console.log(result);
+  } catch (error) {
+    console.log(error);
+  }
+});
+///get user data
+app.get("/getAllUsers", async (req, res) => {
+  try {
+    let getAllUsersQuery = `
+    SELECT * from userInfo
+    `;
+
+    const [result] = await dbconnection.query(getAllUsersQuery);
+    res.send(result);
+  } catch (error) {
+    console.log(error);
+  }
+});
+// update data patch
+
+app.patch("/user/:user_id", async (req, res) => {
+  try {
+    const { user_id } = req.params;
+    const { user_group } = req.body;
+
+    let updateQuery = `
+    UPDATE userInfo
+    SET user_group = ?
+    WHERE user_id = ?
+`;
+
+    const [result] = await dbconnection.query(updateQuery, [
+      user_group,
+      user_id,
+    ]);
+    if (result.affectedRows === 0) {
+      res.send("user's not found");
+    } else {
+      res.send("your group updated successfully!");
+    }
+  } catch (error) {
+    console.log(error);
+  }
+});
+//update path put
+
+// Step 12: To update the whole thing
+app.put("/user/:user_id", async (req, res) => {
+  try {
+    const { user_id } = req.params;
+
+    const { firstName, lastName, email, batch, group, course } = req.body;
+
+    let updateQuery = `
+      UPDATE userInfo
+      SET
+        user_first_name = ?,
+        user_last_name = ?,
+        user_email = ?,
+        user_batch = ?,
+        user_group = ?,
+        user_course = ?
+      WHERE user_id = ?
+    `;
+
+    let [result] = await dbconnection.query(updateQuery, [
+      firstName,
+      lastName,
+      email,
+      batch,
+      group,
+      course,
+      user_id,
+    ]);
+
+    if (result.affectedRows === 0) {
+      return res.status(400).send("User not found");
+    }
+    res.send("User updated successfully");
+  } catch (error) {
+    console.log("Error updating user", error);
+  }
+});
+//delete
+app.delete("/user/:user_id", async (req, res) => {
+  try {
+    const { user_id } = req.params;
+    let deleteQuery = `
+    DELETE FROM userInfo
+    WHERE user_id =?`;
+
+    let [result] = await dbconnection.query(deleteQuery, [user_id]);
+
+    res.send("user deleted successfully");
   } catch (error) {
     console.log(error);
   }
